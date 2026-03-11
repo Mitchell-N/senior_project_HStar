@@ -1,4 +1,4 @@
-# visualize.py
+# viz.py
 
 import math
 import matplotlib.pyplot as plt
@@ -6,19 +6,19 @@ from matplotlib.patches import Polygon
 
 
 def axial_to_pixel(q, r, size=1.0):
-    """
-    Convert axial hex coordinates (q, r) to 2D pixel coordinates.
-    Using pointy-top hexagons.
-    """
+
+    # converts axial hex coordinates into 2D positions for plotting
+    # this lets us draw the hex grid using matplotlib
+    
     x = size * math.sqrt(3) * (q + r / 2)
     y = size * 1.5 * r
     return x, y
 
 
 def create_hexagon(center_x, center_y, size=1.0):
-    """
-    Create the 6 corner points of a pointy-top hexagon.
-    """
+    
+    # create six corner points of a hexagon given its center and size
+
     points = []
 
     for i in range(6):
@@ -32,9 +32,9 @@ def create_hexagon(center_x, center_y, size=1.0):
 
 
 def draw_hex_cell(ax, q, r, size=1.0, facecolor="white", edgecolor="black", linewidth=1.0):
-    """
-    Draw a single hex cell at axial coordinate (q, r).
-    """
+    
+    # draws one hex cell on the plot
+
     x, y = axial_to_pixel(q, r, size)
     hex_points = create_hexagon(x, y, size)
     hex_patch = Polygon(
@@ -48,9 +48,9 @@ def draw_hex_cell(ax, q, r, size=1.0, facecolor="white", edgecolor="black", line
 
 
 def visualize_hex_grid(grid, start=None, goal=None, path=None, size=1.0):
-    """
-    Draw the full hex grid, obstacles, start/goal, and path.
-    """
+    
+    # draws the entire grid with different colors for obstacles, start, goal, and path
+
     fig, ax = plt.subplots(figsize=(10, 8))
 
     path_set = set(path) if path else set()
@@ -59,24 +59,24 @@ def visualize_hex_grid(grid, start=None, goal=None, path=None, size=1.0):
         for r in range(grid.height):
             cell = (q, r)
 
-            if cell in grid.obstacles:
-                color = "dimgray"
+            if cell in grid.obstacles: # choosing colors for different cell types, can be anything
+                color = "gray"
             elif cell == start:
-                color = "limegreen"
+                color = "green"
             elif cell == goal:
-                color = "tomato"
+                color = "red"
             elif cell in path_set:
-                color = "gold"
+                color = "yellow"
             else:
                 color = "white"
 
             draw_hex_cell(ax, q, r, size=size, facecolor=color)
 
-            # Optional cell labels
+            # cell labels
             x, y = axial_to_pixel(q, r, size)
             ax.text(x, y, f"{q},{r}", ha="center", va="center", fontsize=7)
 
-    # Draw path line through centers
+    # draw path line through centers
     if path and len(path) > 1:
         xs = []
         ys = []
